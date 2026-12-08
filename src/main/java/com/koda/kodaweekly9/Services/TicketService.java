@@ -1,15 +1,19 @@
 package com.koda.kodaweekly9.Services;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.koda.kodaweekly9.Dto.TicketRequest;
+import com.koda.kodaweekly9.Dto.TicketResponse;
 import com.koda.kodaweekly9.Exception.InvalidRequestException;
 import com.koda.kodaweekly9.Repositories.TicketRepository;
 import com.koda.kodaweekly9.config.TicketProperties;
 import com.koda.kodaweekly9.models.Ticket;
 import com.koda.kodaweekly9.models.TicketPage;
+import com.koda.kodaweekly9.models.TicketStatus;
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,5 +49,22 @@ public class TicketService {
         Long nextCursor = hasMore ? items.getLast().id() : null;
 
         return  new TicketPage(items, nextCursor);
+    }
+
+    public TicketResponse createTicket(TicketRequest request){
+        var ticket = new Ticket(
+            0L, 
+            request.repotNumber(), 
+            request.title(), 
+            request.description(), 
+            request.reporter(),
+            request.category(), 
+            request.priority(), 
+            TicketStatus.OPEN, 
+            OffsetDateTime.now()
+        );
+
+        var create = repository.createTicket(ticket);
+        return TicketResponse.from(create);
     }
 }

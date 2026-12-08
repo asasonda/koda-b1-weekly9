@@ -1,0 +1,26 @@
+@base = http://localhost:2027
+
+### get all
+GET {{base}}/api/v1/ticket
+Accept: application/json
+
+### get by id
+GET {{base}}/api/v1/ticket/3
+Accept: application/json
+
+### pagination
+GET {{base}}/api/v1/ticket/pagination?size=5
+Accept: application/json
+
+### create
+POST {{base}}/api/v1/ticket
+Content-Type: application/json
+
+{
+    "repotNumber": "TCK-2026-003",
+    "title": "test",
+    "description": "Tak tau",
+    "reporter": "tesssss",
+    "category": "network",
+    "priority": "High"
+}

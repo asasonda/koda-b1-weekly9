@@ -2,38 +2,37 @@ package com.koda.kodaweekly9.models;
 
 import java.time.OffsetDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record Ticket(
     @Positive(message = "Ticket ID harus positive value")
-    @Column(nullable = false)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @NotNull
     long id,
 
-    @Column(nullable = false, unique = true)
+    @NotBlank(message = "Report Number is Required")
+    @Size(max = 100, message = "Max karakter report number 100")
     String reportNumber,
 
-    @Column(nullable = false)
+    @NotBlank
     String title,
 
-    @Column(nullable = false)
     String description,
 
-    @Column(nullable = false)
+    @NotBlank
     String reporter,
 
-    @Column(nullable = false)
+    @NotBlank
     String category,
 
-    @Column(nullable = false)
+    @NotNull
     TicketPriority priority,
 
-    @Column(nullable = false)
+    @NotNull
     TicketStatus status,
 
-    @Column(nullable = false, updatable = false)
+    @NotNull
     OffsetDateTime createdAt
 ) {}

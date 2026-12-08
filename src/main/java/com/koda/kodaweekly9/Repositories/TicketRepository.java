@@ -11,9 +11,9 @@ import com.koda.kodaweekly9.models.Ticket;
 public interface TicketRepository {
     List<Ticket> getAll();
     Optional<Ticket> findById(long id);
-    // boolean createTicket(Ticket ticket);
-    // Optional<Ticket> update(long id);
-    // boolean deleteById(long id);
+    Ticket createTicket(Ticket ticket);
+    Optional<Ticket> update(Ticket ticket);
+    boolean deleteById(long id);
     List<Ticket> findAfter(long afterId, int limit);
 
 }

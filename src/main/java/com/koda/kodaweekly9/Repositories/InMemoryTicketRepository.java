@@ -1,17 +1,21 @@
 package com.koda.kodaweekly9.Repositories;
 
+import java.lang.classfile.ClassFile.Option;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.koda.kodaweekly9.Exception.DuplicateException;
 import com.koda.kodaweekly9.Exception.InvalidRequestException;
 import com.koda.kodaweekly9.models.Ticket;
 import com.koda.kodaweekly9.models.TicketPriority;
@@ -21,8 +25,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 
 @Repository 
-public class InMemoryRepository implements TicketRepository {
-    private final Logger log = LoggerFactory.getLogger(InMemoryRepository.class);
+public class InMemoryTicketRepository implements TicketRepository {
+    private final Logger log = LoggerFactory.getLogger(InMemoryTicketRepository.class);
     
     private final ConcurrentNavigableMap<Long, Ticket> tickets = new ConcurrentSkipListMap<>(
         Map.of(
@@ -30,7 +34,8 @@ public class InMemoryRepository implements TicketRepository {
                 1, 
                 "TKT-2026-0001", 
                 "Aplikasi sering Error saat upload gambar", 
-                "Pada saat upload gambar > 2mb, aplikasi sering close otomatis", "Budi Santoso", 
+                "Pada saat upload gambar > 2mb, aplikasi sering close otomatis", 
+                "Budi Santoso", 
                 "Bug", 
                 TicketPriority.HIGH, 
                 TicketStatus.OPEN,
@@ -38,11 +43,11 @@ public class InMemoryRepository implements TicketRepository {
             )
         )
     );
-
-
+    
+    private final AtomicLong lastId = new AtomicLong(tickets.lastKey());
 
     @PostConstruct
-    void initialSeedData(){
+    void initSeedData(){
         log.info("Ticketing di repository di initialization", tickets.size());
     }
 
@@ -62,20 +67,42 @@ public class InMemoryRepository implements TicketRepository {
         return Optional.ofNullable(tickets.get(id));
     }
 
-    // @Override
-    // public boolean createTicket(Ticket ticket) {
-    //     return 
-    // }
+    @Override
+    public Ticket createTicket(Ticket ticket) {
+        boolean isDuplikat = tickets.values().stream().anyMatch(t -> t.reportNumber().equalsIgnoreCase(ticket.reportNumber()));
+        if(isDuplikat){
+            throw new DuplicateException("reportNumber duplikat");
+        }
+        long newId = lastId.incrementAndGet();
 
-    // @Override
-    // public Optional<Ticket> update(long id) {
-    //     throw new UnsupportedOperationException("Unimplemented method 'update'");
-    // }
+        Ticket newTicket = new Ticket(
+            newId, 
+            ticket.reportNumber(), 
+            ticket.title(),
+            ticket.description(), 
+            ticket.reporter(), 
+            ticket.reporter(), 
+            ticket.priority(), 
+            ticket.status(), 
+            ticket.createdAt()
+        );
 
-    // @Override
-    // public boolean deleteById(long id) {
-    //     throw new UnsupportedOperationException("Unimplemented method 'deleteById'");
-    // }
+        tickets.put(newId, newTicket);
+        return newTicket;
+    }
+
+    @Override
+    public Optional<Ticket> update(Ticket ticket) {
+        Objects.requireNonNull(ticket, "Ticket is required");
+
+        Ticket prev = tickets.replace(ticket.id(), ticket);
+        return prev == null ? Optional.empty() : Optional.of(ticket);
+    }
+
+    @Override
+    public boolean deleteById(long id) {
+        return tickets.remove(id) != null;
+    }
 
     @Override
     public List<Ticket> findAfter(long afterId, int limit) {
