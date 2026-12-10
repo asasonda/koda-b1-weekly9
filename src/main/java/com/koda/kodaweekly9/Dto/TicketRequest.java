@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 public record TicketRequest(
     @NotBlank(message = "Report Number is Required")
     @Size(max = 100, message = "Max karakter report number 100")
-    String repotNumber,
+    String reportNumber,
 
     @NotBlank(message = "title is required")
     @Size(max = 120, message = "Max karakter 120 pada title")

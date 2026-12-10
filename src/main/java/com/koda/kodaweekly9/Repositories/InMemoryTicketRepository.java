@@ -81,7 +81,7 @@ public class InMemoryTicketRepository implements TicketRepository {
             ticket.title(),
             ticket.description(), 
             ticket.reporter(), 
-            ticket.reporter(), 
+            ticket.category(), 
             ticket.priority(), 
             ticket.status(), 
             ticket.createdAt()
