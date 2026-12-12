@@ -1,5 +1,0 @@
-@base = http://localhost:2027
-
-### cek status export
-GET {{base}}/api/v1/ticket/export/status
-Accept: application/json
