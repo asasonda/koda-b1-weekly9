@@ -2,7 +2,7 @@
 
 ## List Revisi yang dikerjakan
 
-Melakukan perbaikan dan tambahan dari kekurangan yang terdapat pada weekly 9, didamana perbaikan ini dikerjakan sesuai dengan technical feedback yang diberikan.
+Melakukan perbaikan dan tambahan dari kekurangan yang terdapat pada weekly 9, dimana perbaikan ini dikerjakan sesuai dengan technical feedback yang diberikan.
 
 List perbaikan & kekurangan:
 
