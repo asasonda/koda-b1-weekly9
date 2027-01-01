@@ -40,7 +40,7 @@ public class InMemoryCategoryRepository implements CategoryRepository {
 
     @Override
     public List<Category> findAfter(long afterId, int limit) {
-        if(afterId < 0 || limit < 1 || limit > 100){
+        if(afterId < 0 || limit < 1 || limit > 101){
             throw new InvalidRequestException("Invalid Pagination Parameter");
         }
 

@@ -28,16 +28,16 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
             throws ServletException, IOException 
     {
         String correlationId = UUID.randomUUID().toString();
-        String previosValue = MDC.get(MDC_KEY);
+        String previousValue = MDC.get(MDC_KEY);
         response.setHeader(HEADER_NAME, correlationId);
         MDC.put(MDC_KEY, correlationId);
         try {
             filterChain.doFilter(request, response);
         } finally {
-            if (previosValue == null) {
+            if (previousValue == null) {
                 MDC.remove(MDC_KEY);
             } else {
-                MDC.put(MDC_KEY, correlationId);
+                MDC.put(MDC_KEY, previousValue);
             }
         }
     }

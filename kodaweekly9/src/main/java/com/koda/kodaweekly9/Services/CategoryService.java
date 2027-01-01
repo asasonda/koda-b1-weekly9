@@ -11,7 +11,6 @@ import com.koda.kodaweekly9.Exception.InvalidRequestException;
 import com.koda.kodaweekly9.Repositories.CategoryRepository;
 import com.koda.kodaweekly9.common.aspect.TrackExecutionTime;
 import com.koda.kodaweekly9.models.Category;
-import com.koda.kodaweekly9.models.Ticket;
 
 import lombok.RequiredArgsConstructor;
 

@@ -9,8 +9,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.koda.kodaweekly9.Dto.TicketPageResponse;
 import com.koda.kodaweekly9.Dto.TicketRequest;
 import com.koda.kodaweekly9.Dto.TicketResponse;
+import com.koda.kodaweekly9.Dto.TicketSearchPageResponse;
 import com.koda.kodaweekly9.Dto.UpdateTicketRequest;
 import com.koda.kodaweekly9.Services.TicketService;
+import com.koda.kodaweekly9.models.TicketPriority;
+import com.koda.kodaweekly9.models.TicketStatus;
 
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -94,6 +97,31 @@ public class TicketController {
     public ResponseEntity<Void> delete(@PathVariable("id") @Positive long id){
         boolean deleted = service.deleteById(id);
         return  deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<TicketSearchPageResponse> searchTickets(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) TicketPriority priority,
+            @RequestParam(required = false) TicketStatus status,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "ASC") String direction,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
+    ) {
+        return ResponseEntity.ok(
+            service.searchTickets(
+                keyword,
+                category,
+                priority,
+                status,
+                sortBy,
+                direction,
+                page,
+                size
+            )
+        );
     }
     
 }

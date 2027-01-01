@@ -12,7 +12,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Repository;
 
-import com.koda.kodaweekly9.Exception.DuplicateException;
 import com.koda.kodaweekly9.Exception.InvalidRequestException;
 import com.koda.kodaweekly9.models.Ticket;
 import com.koda.kodaweekly9.models.TicketPriority;
@@ -100,7 +99,7 @@ public class InMemoryTicketRepository implements TicketRepository {
 
     @Override
     public List<Ticket> findAfter(long afterId, int limit) {
-        if(afterId < 0 || limit < 0 || limit > 100) throw new InvalidRequestException("Invalid pagination parameter");
+        if(afterId < 0 || limit < 0 || limit > 101) throw new InvalidRequestException("Invalid pagination parameter");
 
         return tickets.tailMap(afterId, false)
                         .values()

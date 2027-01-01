@@ -1,13 +1,16 @@
 package com.koda.kodaweekly9.Services;
 
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import com.koda.kodaweekly9.Dto.TicketRequest;
 import com.koda.kodaweekly9.Dto.TicketResponse;
+import com.koda.kodaweekly9.Dto.TicketSearchPageResponse;
 import com.koda.kodaweekly9.Dto.UpdateTicketRequest;
 import com.koda.kodaweekly9.Exception.DuplicateException;
 import com.koda.kodaweekly9.Exception.InvalidRequestException;
@@ -17,6 +20,7 @@ import com.koda.kodaweekly9.common.aspect.TrackExecutionTime;
 import com.koda.kodaweekly9.config.TicketProperties;
 import com.koda.kodaweekly9.models.Ticket;
 import com.koda.kodaweekly9.models.TicketPage;
+import com.koda.kodaweekly9.models.TicketPriority;
 import com.koda.kodaweekly9.models.TicketStatus;
 
 import lombok.RequiredArgsConstructor;
@@ -119,15 +123,13 @@ public class TicketService {
         }
 
         Ticket replacement = new Ticket(
-                id,
+                current,
                 request.reportNumber(),
                 request.title(),
                 request.description(),
                 request.reporter(),
                 request.category(),
-                request.priority(),
-                request.status(),
-                current.createdAt()
+                request.priority()
         );
         return repository.update(replacement);
     }
@@ -144,4 +146,105 @@ public class TicketService {
 
         return repository.deleteById(id);
     }
+
+    public TicketSearchPageResponse searchTickets(
+        String keyword,
+        String category,
+        TicketPriority priority,
+        TicketStatus status,
+        String sortBy,
+        String direction,
+        int page,
+        int size
+    ) {
+        if (page < 0) {
+            throw new InvalidRequestException("Page cannot be negative");
+        }
+
+        if (size < 1 || size > properties.maxPageSize()) {
+            throw new InvalidRequestException("Invalid page size");
+        }
+
+        var stream = repository.getAll().stream();
+
+        if (keyword != null && !keyword.isBlank()) {
+            String search = keyword.trim().toLowerCase(Locale.ROOT);
+
+            stream = stream.filter(ticket ->
+                contains(ticket.reportNumber(), search) ||
+                contains(ticket.title(), search) ||
+                contains(ticket.description(), search) ||
+                contains(ticket.reporter(), search)
+            );
+        }
+
+        if (category != null && !category.isBlank()) {
+            String categoryFilter = category.trim();
+
+            stream = stream.filter(ticket ->
+                ticket.category().equalsIgnoreCase(categoryFilter)
+            );
+        }
+
+        if (priority != null) {
+            stream = stream.filter(ticket ->
+                ticket.priority() == priority
+            );
+        }
+
+        if (status != null) {
+            stream = stream.filter(ticket ->
+                ticket.status() == status
+            );
+        }
+
+        Comparator<Ticket> comparator = switch (sortBy.toLowerCase(Locale.ROOT)) {
+            case "id" -> Comparator.comparingLong(Ticket::id);
+            case "title" -> Comparator.comparing(
+                Ticket::title,
+                String.CASE_INSENSITIVE_ORDER
+            );
+            case "category" -> Comparator.comparing(
+                Ticket::category,
+                String.CASE_INSENSITIVE_ORDER
+            );
+            case "priority" -> Comparator.comparing(Ticket::priority);
+            case "status" -> Comparator.comparing(Ticket::status);
+            case "createdat" -> Comparator.comparing(Ticket::createdAt);
+            default -> throw new InvalidRequestException("Invalid sort field");
+        };
+
+        if ("DESC".equalsIgnoreCase(direction)) {
+            comparator = comparator.reversed();
+        } else if (!"ASC".equalsIgnoreCase(direction)) {
+            throw new InvalidRequestException("Invalid sort direction");
+        }
+
+        List<Ticket> filteredTickets = stream
+            .sorted(comparator)
+            .toList();
+
+        long totalElements = filteredTickets.size();
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+
+        List<TicketResponse> items = filteredTickets.stream()
+            .skip((long) page * size)
+            .limit(size)
+            .map(TicketResponse::from)
+            .toList();
+
+        return new TicketSearchPageResponse(
+            items,
+            totalElements,
+            totalPages,
+            page,
+            size
+        );
+    }
+
+    private boolean contains(String value, String keyword) {
+        return value != null &&
+            value.toLowerCase(Locale.ROOT).contains(keyword);
+    }
+    
 }

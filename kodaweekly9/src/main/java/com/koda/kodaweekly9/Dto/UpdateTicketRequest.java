@@ -29,8 +29,5 @@ public record UpdateTicketRequest(
     String category,
 
     @NotNull(message = "gunakan pilihan PRIORITY/LOW/MEDIUM/HIGH/CRITICAL")
-    TicketPriority priority,
-
-    @NotNull(message = "Status wajib diisi")
-    TicketStatus status
+    TicketPriority priority
 ){}

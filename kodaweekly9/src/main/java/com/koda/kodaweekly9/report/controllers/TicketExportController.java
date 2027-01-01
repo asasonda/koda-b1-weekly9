@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketExportController {
     @GetMapping("/status")
     public Map<String, Boolean> status() {
-
         return Map.of("enable", true);
     }
 }
+    

@@ -8,6 +8,10 @@ Accept: application/json
 GET {{base}}/api/v1/ticket/1
 Accept: application/json
 
+### searching, filter, pagination
+GET {{base}}/api/v1/ticket/search?keyword=upload&category=Bug&priority=HIGH&status=OPEN&sortBy=createdAt&direction=DESC&page=0&size=10
+Accept: application/json
+
 ### pagination
 GET {{base}}/api/v1/ticket/pagination?size=5
 Accept: application/json

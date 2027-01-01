@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 
 public record Ticket(
     @Positive(message = "Ticket ID harus positive value")
-    @NotNull
     long id,
 
     @NotBlank(message = "Report Number is Required")
@@ -35,4 +34,48 @@ public record Ticket(
 
     @NotNull
     OffsetDateTime createdAt
-) {}
+) {
+    public Ticket(
+        String reportNumber,
+        String title,
+        String description,
+        String reporter,
+        String category,
+        TicketPriority priority
+    ) {
+        this(
+            0L,
+            reportNumber,
+            title,
+            description,
+            reporter,
+            category,
+            priority,
+            TicketStatus.OPEN,
+            OffsetDateTime.now()
+        );
+    }
+
+    // untuk update karna ga perlu update status
+    public Ticket(
+        Ticket current,
+        String reportNumber,
+        String title,
+        String description,
+        String reporter,
+        String category,
+        TicketPriority priority
+    ) {
+        this(
+            current.id(),
+            reportNumber,
+            title,
+            description,
+            reporter,
+            category,
+            priority,
+            current.status(),
+            current.createdAt()
+        );
+    }
+}

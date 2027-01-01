@@ -3,6 +3,7 @@ package com.koda.kodaweekly9.ticket.repository;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,15 +29,15 @@ public class InMemoryTicketTest {
         repository = new InMemoryTicketRepository();
 
         ticket = new Ticket(
-            1L,
-            "TKT-2026-0001",
-            "Aplikasi sering Error saat upload gambar",
-            "Pada saat upload gambar > 2mb, aplikasi sering close otomatis",
-            "Budi Santoso",
-            "Bug",
-            TicketPriority.HIGH,
-            TicketStatus.OPEN,
-            OffsetDateTime.parse("2026-12-07T22:15:00+07:00"));
+                1L,
+                "TKT-2026-0001",
+                "Aplikasi sering Error saat upload gambar",
+                "Pada saat upload gambar > 2mb, aplikasi sering close otomatis",
+                "Budi Santoso",
+                "Bug",
+                TicketPriority.HIGH,
+                TicketStatus.OPEN,
+                OffsetDateTime.parse("2026-12-07T22:15:00+07:00"));
     }
 
     @Test
@@ -70,15 +71,15 @@ public class InMemoryTicketTest {
     @Test
     void shouldReplaceExistingTicket() {
         Ticket updated = new Ticket(
-            1L,
-            "TKT-2026-0001",
-            "Updated title",
-            "Updated description",
-            "Budi Santoso",
-            "Bug",
-            TicketPriority.LOW,
-            TicketStatus.CLOSE,
-            ticket.createdAt());
+                1L,
+                "TKT-2026-0001",
+                "Updated title",
+                "Updated description",
+                "Budi Santoso",
+                "Bug",
+                TicketPriority.LOW,
+                TicketStatus.CLOSE,
+                ticket.createdAt());
 
         Optional<Ticket> result = repository.update(updated);
 
@@ -95,9 +96,6 @@ public class InMemoryTicketTest {
         assertTrue(repository.findById(1L).isEmpty());
     }
 
-
-
-
     @Test
     void findById_shouldReturnEmptyWhenTicketDoesNotExist() {
         Optional<Ticket> result = repository.findById(999L);
@@ -110,15 +108,15 @@ public class InMemoryTicketTest {
         Ticket updated = createNewTicket("TKT-2026-0099");
 
         Ticket replacement = new Ticket(
-            999L,
-            updated.reportNumber(),
-            updated.title(),
-            updated.description(),
-            updated.reporter(),
-            updated.category(),
-            updated.priority(),
-            updated.status(),
-            updated.createdAt());
+                999L,
+                updated.reportNumber(),
+                updated.title(),
+                updated.description(),
+                updated.reporter(),
+                updated.category(),
+                updated.priority(),
+                updated.status(),
+                updated.createdAt());
 
         Optional<Ticket> result = repository.update(replacement);
 
@@ -128,8 +126,8 @@ public class InMemoryTicketTest {
     @Test
     void update_shouldThrowExceptionWhenTicketIsNull() {
         assertThrows(
-            NullPointerException.class,
-            () -> repository.update(null));
+                NullPointerException.class,
+                () -> repository.update(null));
     }
 
     @Test
@@ -142,27 +140,35 @@ public class InMemoryTicketTest {
     @Test
     void findAfter_shouldThrowExceptionWhenParametersAreInvalid() {
         assertAll(
-            () -> assertThrows(
-                InvalidRequestException.class,
-                () -> repository.findAfter(-1L, 2)),
-            () -> assertThrows(
-                InvalidRequestException.class,
-                () -> repository.findAfter(0L, -1)),
-            () -> assertThrows(
-                InvalidRequestException.class,
-                () -> repository.findAfter(0L, 101)));
+                () -> assertThrows(
+                        InvalidRequestException.class,
+                        () -> repository.findAfter(-1L, 2)),
+                () -> assertThrows(
+                        InvalidRequestException.class,
+                        () -> repository.findAfter(0L, -1)),
+                () -> assertThrows(
+                        InvalidRequestException.class,
+                        () -> repository.findAfter(0L, 102)));
+    }
+
+    @Test
+    void findAfter_shouldAllowLimitOf101() {
+        List<Ticket> result = repository.findAfter(0L, 101);
+
+        assertNotNull(result);
+        assertTrue(result.size() <= 101);
     }
 
     private Ticket createNewTicket(String reportNumber) {
         return new Ticket(
-            0L,
-            reportNumber,
-            "Test title",
-            "Test description",
-            "Andi",
-            "Bug",
-            TicketPriority.HIGH,
-            TicketStatus.OPEN,
-            OffsetDateTime.now());
+                0L,
+                reportNumber,
+                "Test title",
+                "Test description",
+                "Andi",
+                "Bug",
+                TicketPriority.HIGH,
+                TicketStatus.OPEN,
+                OffsetDateTime.now());
     }
 }
